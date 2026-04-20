@@ -5,6 +5,14 @@ from matplotlib import rcParams
 from pathlib import Path
 from matplotlib import rc_context
 
+PICA_TO_INCH = 1/6
+IEEE_1COL_WIDTH = 21*PICA_TO_INCH
+IEEE_2COL_WIDTH = 43*PICA_TO_INCH
+
+def usePltStyle(style):
+    plt.style.use('paper')
+    plt.style.reload_library()
+
 def get_user_stylelib_dir():
     """Return the user stylelib directory."""
     try:
@@ -556,7 +564,7 @@ def saveFig(fig, filename):
 
 def prepSaveFig(fig,filename,width_ax=None,height_ax=None,style='paper'):
     
-    adapt_figure(fig,style_name='paper')
+    adapt_figure(fig,style='paper')
     
     if width_ax is not None and height_ax is not None:
         axes = fig.get_axes()
@@ -587,3 +595,28 @@ def prepSaveFig(fig,filename,width_ax=None,height_ax=None,style='paper'):
             print(f'height: {height_ax_new}')
             
     saveFig(fig, filename)
+    
+    
+if __name__ == '__main__':
+    
+    AR = 16/9
+    
+    fig,axs = plt.subplots(2,1)
+    
+    x1=np.linspace(0,5,101)
+    y1=x1**2
+    x2=np.linspace(0,5,101)
+    y2=x2**0.5
+    
+    ax=axs[0]
+    ax.plot(x1,y1)
+    ax.set_xlabel('$x$')
+    ax.set_ylabel('$y=x^2$')
+    
+    ax=axs[1]
+    ax.plot(x2,y2)
+    ax.set_xlabel('$x$')
+    ax.set_ylabel('$y=x^{0.5}$')
+
+
+prepSaveFig(fig,'test.pdf',width_ax=IEEE_1COL_WIDTH,height_ax=IEEE_1COL_WIDTH/AR,style='paper')
