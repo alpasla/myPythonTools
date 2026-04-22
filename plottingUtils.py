@@ -511,16 +511,16 @@ def scale_all_axes_to_main(fig, ax_main, target_width, target_height):
     fig.set_size_inches(new_fig_w, new_fig_h, forward=True)
 
     # Step 5: Scale all axes positions --- NO NEED BECAUSE BBOX IS WRT FIG SIZE
-    # for ax in fig.get_axes():
-    #     bbox = ax.get_position()
-    #     new_bbox = [bbox.x0 * scale_x,
-    #                 bbox.y0 * scale_y,
-    #                 bbox.width * scale_x,
-    #                 bbox.height * scale_y]
-    #     ax.set_position(new_bbox)
-# 
+    for ax in fig.get_axes():
+        bbox = ax.get_position()
+        new_bbox = [bbox.x0 * scale_x,
+                    bbox.y0 * scale_y,
+                    bbox.width * scale_x,
+                    bbox.height * scale_y]
+        ax.set_position(new_bbox)
+
     # Step 6: Redraw figure to finalize layout
-    # fig.canvas.draw()
+    fig.canvas.draw()
     
     fig.set_layout_engine('constrained')
     fig.canvas.draw()
@@ -596,6 +596,30 @@ def prepSaveFig(fig,filename,width_ax=None,height_ax=None,style='paper'):
             
     saveFig(fig, filename)
     
+def clamp(x):
+    return max(0.0, min(1.0, x))
+
+def shade(rgb, t):
+    """
+    rgb: tuple of floats in [0,1]
+    t: float in [0,1]
+    
+    t=0 -> black
+    t=1 -> original color
+    """
+    return tuple(clamp(c * t) for c in rgb)
+
+def tint(rgb, t):
+    """
+    rgb: tuple of floats in [0,1]
+    t: float in [0,1]
+    
+    t=0 -> white
+    t=1 -> original color
+    """
+    return tuple(clamp(c * t + (1.0 - t)) for c in rgb)
+
+
     
 if __name__ == '__main__':
     
@@ -619,4 +643,4 @@ if __name__ == '__main__':
     ax.set_ylabel('$y=x^{0.5}$')
 
 
-prepSaveFig(fig,'test.pdf',width_ax=IEEE_1COL_WIDTH,height_ax=IEEE_1COL_WIDTH/AR,style='paper')
+    prepSaveFig(fig,'test.pdf',width_ax=IEEE_1COL_WIDTH,height_ax=IEEE_1COL_WIDTH/AR,style='paper')
